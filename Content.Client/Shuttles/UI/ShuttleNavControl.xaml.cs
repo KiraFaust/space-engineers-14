@@ -16,23 +16,24 @@ using Robust.Shared.Physics.Components;
 namespace Content.Client.Shuttles.UI;
 
 [GenerateTypedNameReferences]
-public sealed partial class ShuttleNavControl : BaseShuttleControl
+[Virtual] // _SE
+public partial class ShuttleNavControl : BaseShuttleControl // _SE: Removed sealed
 {
     private readonly SharedMapSystem _maps;
     private readonly SharedShuttleSystem _shuttles;
-    private readonly SharedTransformSystem _transform;
+    protected readonly SharedTransformSystem _transform; // _SE: private < protected
 
     /// <summary>
     /// Used to transform all of the radar objects. Typically is a shuttle console parented to a grid.
     /// </summary>
-    private EntityCoordinates? _coordinates;
+    protected EntityCoordinates? _coordinates; // _SE: private < protected
 
     /// <summary>
     /// Entity of controlling console
     /// </summary>
     private EntityUid? _consoleEntity;
 
-    private Angle? _rotation;
+    protected Angle? _rotation; // _SE: private < protected
 
     private Dictionary<NetEntity, List<DockingPortState>> _docks = new();
 
