@@ -9,6 +9,7 @@ using Robust.Client.Graphics;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Map;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Utility;
 
 namespace Content.Client._SE.ShuttleRegistrar.UI;
@@ -128,11 +129,16 @@ public sealed partial class ShuttleRegistrarWindow : FancyWindow
 
     private string GetGridName(NetEntity netGrid)
     {
-        if (!_entity.TryGetEntity(netGrid, out var grid)
-            || !_entity.TryGetComponent<MetaDataComponent>(grid, out var gridMeta))
-            return Loc.GetString("shuttle-registrar-unknown-shuttle");
+        string name;
 
-        return $"{gridMeta.EntityName} ({netGrid.Id})";
+        if (_entity.TryGetEntity(netGrid, out var grid)
+            && _entity.TryGetComponent<MetaDataComponent>(grid, out var gridMeta)
+            && !string.IsNullOrWhiteSpace(gridMeta.EntityName))
+            name = gridMeta.EntityName;
+        else
+            name = Loc.GetString("shuttle-registrar-unknown-shuttle");
+
+        return $"{name} ({netGrid.Id})";
     }
 }
 
@@ -183,7 +189,12 @@ public sealed class ShuttleRegistrarNavControl : ShuttleNavControl
             worldToShuttle * shuttleToView
         );
         var gridPosition = Vector2.Transform(
-            _transform.GetMapCoordinates(SelectedGrid.Value).Position,
+            _transform.ToWorldPosition(
+                new EntityCoordinates(
+                    SelectedGrid.Value,
+                    EntManager.GetComponent<PhysicsComponent>(SelectedGrid.Value).LocalCenter
+                )
+            ),
             worldToShuttle * shuttleToView
         );
 
