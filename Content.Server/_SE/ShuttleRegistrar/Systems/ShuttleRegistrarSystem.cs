@@ -41,7 +41,7 @@ public sealed partial class ShuttleRegistrarSystem : EntitySystem
 
     private static readonly StationConfig StationConfig = new()
     {
-        StationPrototype = "StandardNanotrasenStation",
+        StationPrototype = "StandardShuttleStation",
     };
 
     public override void Initialize()
