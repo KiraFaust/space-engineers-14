@@ -43,6 +43,9 @@ public partial class ShuttleNavControl : BaseShuttleControl // _SE: Removed seal
     public bool ShowArrivalDocks { get; set; } = true;
     public bool RotateWithEntity { get; set; } = true;
 
+    public bool ShowLinearVelocity { get; set; } = true; // _SE
+    public EntityUid? LinearVelocityEntity = null; // _SE
+
     /// <summary>
     /// Raised if the user left-clicks on the radar control with the relevant entitycoordinates.
     /// </summary>
@@ -171,6 +174,31 @@ public partial class ShuttleNavControl : BaseShuttleControl // _SE: Removed seal
             DrawGrid(handle, ourGridToView, (ourGridId.Value, ourGrid), color);
             DrawDocks(handle, ourGridId.Value, ourGridToView);
         }
+
+        // _SE start
+        if (ShowLinearVelocity
+            && LinearVelocityEntity != null
+            && bodyQuery.TryGetComponent(LinearVelocityEntity.Value, out var velocityBody))
+        {
+            var centerCoords = Vector2.Transform(
+                mapPos.Position,
+                worldToShuttle * shuttleToView
+            );
+            var velocityCoords = Vector2.Transform(
+                mapPos.Position + velocityBody.LinearVelocity,
+                worldToShuttle * shuttleToView
+            );
+
+            // Max when length > 60
+            var velocityPower = Math.Clamp(1 / 60f * velocityBody.LinearVelocity.Length(), 0, 1);
+
+            // Strong - red
+            // Weak - white
+            var velocityColor = new Color(1, 1 - velocityPower, 1 - velocityPower);
+
+            handle.DrawLine(centerCoords, velocityCoords, velocityColor);
+        }
+        // _SE end
 
         // Draw radar position on the station
         const float radarVertRadius = 2f;
