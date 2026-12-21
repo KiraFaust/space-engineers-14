@@ -9,3 +9,6 @@ ent-ClothingHeadCapSR = зелёно-золотая кепочка
 ent-ClothingHeadBeretSR = зелёно-золотой берет
     .desc = Берет, зелёный и золотой, крутой.
     .suffix = Представитель Сектора
+
+ent-ClothingHeadHelmetHardsuitLegionTactical = тактический шлем легионера
+    .desc = Элитный шлем легионерского скафандра.
